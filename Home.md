@@ -10,4 +10,4 @@ I learned how to convert ASCII and EBCDIC into decimal and hexadecimal, between 
 
 ## Lab 2
 
-I learned how to ping a VM with a VM, by looking up both VMs' ip addresses, and then having the VMs ping eachother. The VMs should ideally be on a NATNetwork, if you are using Virtualbox.
+I learned how to ping a VM with a VM, by looking up both VMs' ip addresses, and then having the VMs ping eachother. The VMs should ideally be on a NATNetwork, if you are using Virtualbox. This was completed twice, because I forgot that I already did it 9/16/2022.
