@@ -146,6 +146,7 @@ We did have to troubleshoot computers sometimes. One major experience we’ve ha
 
 ## Journal 6
 
+Once I get this done, I will add this.
 
 ## Lab 0
 
