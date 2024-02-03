@@ -6,7 +6,7 @@ The idea of logging on remotely to a computer sounds somewhat strange at first g
 
 **1. No Physical Access**
 
-This is the big reason why remote administration is so commonplace. Physical access is a crucial vulnerability, with one of the classic reasons why, USB malware, still going strong, [https://www.bleepingcomputer.com/news/security/usb-drive-malware-attacks-spiking-again-in-first-half-of-2023/](according to BleepingComputer). And USB malware can be hard to analyze and look rather innocuous: [https://www.bleepingcomputer.com/news/security/hackers-push-usb-malware-payloads-via-news-media-hosting-sites/](This article, also on BleepingComputer,) describes a recent USB malware, EMPTYSPACE, that uses a malicious .lnk file and powershell script (which can look innocuous to the average employee) to download malicious data from seemingly innocuous sites such as Vimeo and Ars Technica.
+This is the big reason why remote administration is so commonplace. Physical access is a crucial vulnerability, with one of the classic reasons why, USB malware, still going strong, [according to Bill Toulas](https://www.bleepingcomputer.com/news/security/usb-drive-malware-attacks-spiking-again-in-first-half-of-2023/). And USB malware can be hard to analyze and look rather innocuous: Bill Toulas [recently described](https://www.bleepingcomputer.com/news/security/hackers-push-usb-malware-payloads-via-news-media-hosting-sites/) a piece of USB malware, called **EMPTYSPACE**, that uses a malicious .lnk file and powershell script to download its various stages from seemingly innocuous sites such as Vimeo.
 
 Given the history of USB malware and other similar shenanigans as an extremely effective and cheap method of cracking, cybersecurity professionals must set a variety of defenses against physical access. Ideally, servers should only be physically accessed when absolutely necessary, such as for backups.
 
@@ -14,5 +14,5 @@ Given the history of USB malware and other similar shenanigans as an extremely e
 
 In a large corporation, physically going between machines (possibly in different rooms) to try to troubleshoot them is inconvenient and inefficient, not to mention insecure. Remote PowerShell and SSH both stop that entirely, instead allowing you to sign in remotely without ever having to touch that machine. It takes far more time to physically walk from your Active Directory servers to the DHCP servers, or to the mail servers, or to the file servers, or whatever other servers you have than it does to simply open up PowerShell or PuTTY and log in remotely.
 
-# How to use Enter-PSSession:
+# How to use Enter-PSSession
 
