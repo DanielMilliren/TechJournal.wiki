@@ -4,7 +4,7 @@ Welcome to Daniel Milliren's Tech Journal! I've written some journal entries and
 * [NET-150](https://github.com/DanielMilliren/TechJournal/wiki/NET%E2%80%90150)
 * [SYS-140](https://github.com/DanielMilliren/TechJournal/wiki/SYS%E2%80%90140)
 * [SYS-255](https://github.com/DanielMilliren/TechJournal/wiki/SYS%E2%80%90255)
-* [SYS-265](https://github.com/DanielMilliren/TechJournal/wiki/SYS%E2%80%90265)
+* [SYS-265](https://github.com/DanielMilliren/TechJournal/wiki/SYS%E2%80%90265-(again))
 
 ### Articles:
 * Remote Powershell Guide (WIP)
