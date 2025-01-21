@@ -93,6 +93,12 @@ Now get your DNS working:
 
 ***
 
-Topics:
+Related pages:
 
-* DNS record types
+* [DNS Record Types](https://github.com/DanielMilliren/TechJournal/wiki/DNS-Record-Types)
+
+Topics I'd like to learn about:
+
+* DNS Record Types
+* Active Directory
+* pfSense and firewalls
