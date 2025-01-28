@@ -102,3 +102,36 @@ Topics I'd like to learn about:
 * DNS Record Types
 * Active Directory
 * pfSense and firewalls
+
+# Lab 1: On Remote PowerShell
+
+Because my SYS-255 tech journal didn't describe remote powershell that well, I've decided to pool resources from [Chris Hoffman's article for HowToGeek about Remote PowerShell](https://www.howtogeek.com/117192/how-to-run-powershell-commands-on-remote-computers/) here for reference.
+
+First, let's see how to run a remote command:
+
+```powershell
+Invoke-Command -ComputerName <ip-or-url> -ScriptBlock { <insert-commands-here> } -Credential <insert-username-here>
+```
+
+The URL must correspond to a computer that allows remote PowerShell connections from the network you're coming from. The following command can be used to enable remote PowerShell _by default_:
+
+```powershell
+Enable-PSRemoting -Force
+```
+
+(PROTIP: Don't run this command on something that faces the open internet without a firewall that automatically blocks SSH and remote PowerShell attempts)
+
+For more complicated tasks, a proper remote session can be started as follows:
+
+Enter-PSSession -ComputerName <ip-or-url> -Credential <insert-username-here>
+
+This starts a remote PowerShell session as if you were logged into PowerShell on the target machine. Follow the rule of least privilege. The following four possibilities for accessing a Windows system are in order of least privilege to most privilege:
+
+Invoke-Command > Enter-PSSession or Remote Desktop > Physical access
+
+## Topics I'd like to learn more about:
+
+* Remote Powershell
+* SSH (Secure Shell)
+* tcpdump
+* SNMP 3.0 (and how to implement it)
