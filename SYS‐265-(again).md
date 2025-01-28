@@ -129,6 +129,14 @@ This starts a remote PowerShell session as if you were logged into PowerShell on
 
 Invoke-Command > Enter-PSSession or Remote Desktop > Physical access
 
+## On SNMP 2.0:
+
+SNMP 1.0 and 2.0 are incredibly vulnerable due to sending their passwords in plaintext, but the sheer ubiquity of attacks that involve poorly configured or insecure SNMP is severe. According to [Tony Howlett's article on SNMP attacks for _ITProToday_](https://www.itprotoday.com/vulnerabilities-threats/the-hidden-threat-of-snmp), SNMP is one of the top 10 most common targets for cyberattacks, with Howlett's article outright saying the following:
+
+> Such longstanding SNMP concerns are sufficient reason to review your network and disable SNMP where possible. (Howlett)
+
+Yikes. The two types of commands in SNMP, according to the article, are GET commands (queries) and SET commands (remotely setting parameters). In an unencrypted protocol, this can be used by bad actors to maliciously alter router or server parameters to cause harm.
+
 ## Topics I'd like to learn more about:
 
 * Remote Powershell
