@@ -143,3 +143,68 @@ Yikes. The two types of commands in SNMP, according to the article, are GET comm
 * SSH (Secure Shell)
 * tcpdump
 * SNMP 3.0 (and how to implement it)
+
+# Ubuntu Server Set-up
+
+This section details setting up Ubuntu Server:
+
+## Configuring Networking
+
+Generally speaking, Ubuntu Server does not use nmtui or some other GUI for this. Instead, do the following steps:
+
+1. Run `sudo nano /etc/netplan/00-installer-config.yaml` and set the YAML to read something similar to below (citing [this article](https://vitux.com/how-to-configure-networking-with-netplan-on-ubuntu/) titled "How to Configure Networking on Ubuntu with Netplan" by Karim Buzdar):
+
+![prep_step1](https://github.com/user-attachments/assets/a214244b-bea3-42b1-9555-ace2ae185ad1)
+
+The format is as follows (noting that YAML uses double spaces for indentation, not tabs):
+
+```yaml
+network:
+  ethernets:
+    ens192:
+      addresses: [10.0.5.12/24]
+      gateway: 10.0.5.2
+      dhcp4: no
+      nameservers:
+        addresses: [10.0.5.5]
+  version: 2
+```
+
+Replace the IP addresses with the ones for your system. The addresses in brackets are lists. Multiple ip addresses, such as for a DNS, would be `[10.0.5.5,8.8.8.8]`, for example.
+
+## Creating an Admin
+
+The process of creating a named administrator only really differs from how it's done on CentOS 7 in one respect: As _Vitux_'s staff point out on [their article](https://vitux.com/how-to-make-a-user-an-administrator-in-ubuntu/), the admin group is named `sudo` on Ubuntu instead of `wheel` (`sudo` being short for "sudoers", users who can use sudo to execute commands as if they were a different user). So to turn a user into a sudoer/admin, all you have to do is input the following command:
+
+```bash
+sudo usermod -aG sudo your.name-adm
+```
+
+Where `your.name-adm` is the name of the user you want to make admin.
+
+## Docker commands
+
+Docker is a useful option for running programs in contained execution environments. Some particularly common commands are:
+
+### docker run
+
+As per [Docker's documentation](https://docs.docker.com/reference/cli/docker/container/run/), the command `docker container run` (which has the alias `docker run`) runs the command you put after it in a docker container, pulling an image if need be.
+
+The relevant switches are:
+
+* `-d` or `--detach` - This means that the container is launched as a daemon and doesn't occupy the terminal itself.
+* `-p 127.0.0.1:80:4000` or `--publish 127.0.0.1:80:4000` - This maps the host port 4000 to the container's port 80. This process is known as "publishing" a port in the context of Docker.
+* `-P` or `--publish-all` - This maps all of the container's ports to random host ports. This and `-p` are commonly used to defeat exploiters and force them to do a TCP scan, which makes the entire attack obvious.
+* `--rm` - This deletes the container and its associated volumes once it exits. Great for one-off docker commands.
+* `--restart` - This can have the values of `no` (never restarts), `on-failure:10` (restarts on failure, unless it has failed 10 times or more; you can replace 10 with any number), `always` (always restarts; if manually stopped, it will restart when Docker itself is restarted), and `unless-stopped` (always restarts unless it was manually stopped).
+* `--device=<device_path>` - Replace `<device_path>` with the device in question. This gives a container direct access to a specific device, useful if, for example, you need a program to have access to a USB drive.
+
+### docker compose up
+
+As per [Docker's documentation](https://docs.docker.com/reference/cli/docker/compose/up/), the command `docker compose up` is used to build and start containers for services. There are some important switches I'd like to cover here as well, namely:
+
+* `-d` or `--detach` - This is identical to how it works with `docker run` - the command starts daemons instead of having the programs be in the terminal.
+* `-V` or `--renew-anon-volumes` - This means that docker-compose will recreate the containers' volumes instead of using leftover data from previous volumes.
+* `-w` or `--watch` - This means that containers will be _rebuilt_ every time the source code of the container is updated. This might be useful for services that need their source code to be updated semi-frequently, as this avoids some of the hassle of manually rebuilding the container each time.
+* `--force-recreate` - Forces the container to be recreated, even if nothing has changed.
+* `-y` or `--y` - This assumes yes to all prompts that docker-compose would normally show.
