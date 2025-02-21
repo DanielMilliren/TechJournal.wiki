@@ -208,3 +208,55 @@ As per [Docker's documentation](https://docs.docker.com/reference/cli/docker/com
 * `-w` or `--watch` - This means that containers will be _rebuilt_ every time the source code of the container is updated. This might be useful for services that need their source code to be updated semi-frequently, as this avoids some of the hassle of manually rebuilding the container each time.
 * `--force-recreate` - Forces the container to be recreated, even if nothing has changed.
 * `-y` or `--y` - This assumes yes to all prompts that docker-compose would normally show.
+
+# Git Lab: Dealing with strange bugs
+
+SSH and Git are complicated programs. I'll focus on some key issues I faced during the lab:
+
+## PuTTY from a Windows computer that has no browser
+
+Windows 10 and later versions of Windows come with the Windows version of Curl pre-installed, which I learned from Kumar Surender's article for _4sysops_, which I link to [here](https://4sysops.com/archives/how-to-use-curl-on-windows/). In order to download a file hosted on a website on a Windows machine that does not have a browser, here are the steps you need to take:
+
+First, open the normal command prompt. In PowerShell, `curl` is an alias for Invoke-WebRequest, and that takes priority over the actual Curl for Windows program in PowerShell.
+
+Second, on a machine that does have a browser, right-click the download button or download link for the file you want to download from its official site and click the `Copy Link` option from the right-click menu. Paste this into some sort of text editor.
+
+Third, on the machine that you are actually trying to install the software on, copy the URL by hand into the following command (where `<URL>` stands for said URL):
+
+```
+curl -OL <URL>
+```
+
+Once that is done, you should have the file in question in the directory you ran curl in.
+
+## Git. Just Git stuff.
+
+Generally speaking, git is a simple-to-use program. The main commands you need to know are:
+
+* `git add <files>` - Replace <files> with a list of files to add to the changes made in the commit. For adding all changes to the commit, go to the root directory of the repository and type `git add .` to add everything in the repo.
+* `git commit -m "string"` - The `"string"` can be literally any string you want. This makes it so that it doesn't send you into a text editor, thereby making minor commits less annoying to make.
+* `git commit` - Not using `-m "string"` automatically sends you into a text editor. This is better for big commits.
+* `git push` - Pushes the changes upstream.
+* `git pull` - Pulls the upstream version of the repo you are in.
+* `git clone <SSH-or-HTTPS-URL>` - The argument `<SSH-or-HTTPS-URL>` can be either a URL or it can be of the form `user@url:path/to/repo`. Github provides both of these for those using git on its website whenever you click on a repo.
+
+## Troubleshooting Ubuntu's sshd
+
+I had to troubleshoot sshd quite a bit. I've drawn from two articles for this section:
+
+* _TheLinuxCode_'s article "Troubleshooting SSH Key Authentication – A Comprehensive 2800+ Word Guide" - https://thelinuxcode.com/troubleshooting-ssh-key-authentication-a-comprehensive-2800-word-guide/
+* The page on Ubuntu's community wiki about OpenSSH's implementation of SSH keys - https://help.ubuntu.com/community/SSH/OpenSSH/Keys
+
+I'll only discuss some of the possible issues here, but please know that there are more issues that can arise and that it is a good idea to check the original articles.
+
+### Permissions
+
+The permissions on whatever your authorized_keys file is needs to be `0600` (in octal notation) and the folder it is in must have `0700` permissions (also in octal notations). SSH does not like it very much when this is not the case because any looser and it can be modified or read by other users on the same machine. The user that the authorized_keys file belongs to must be the owner of the file, and group ownership must be given to the group corresponding to that user.
+
+### Config Shenanigans
+
+In `etc/ssh/sshd_config`, make sure to append `PubkeyAuthentication yes` and `RSAAuthentication yes`. If those lines aren't in there, SSH keys that use RSA won't work.
+
+### Encrypted Drives
+
+Some Linux distributions, most notably Ubuntu and Fedora, encrypt home directories until after you've logged in, rendering any authorized_keys file located in a home directory useless. Fix this by moving the authorized_keys file to a different path and adding `AuthorizedKeysFile <path>` to `/etc/ssh/sshd_config`, where `<path>` is the absolute path of the authorized keys file.
