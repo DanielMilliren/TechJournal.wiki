@@ -209,7 +209,7 @@ As per [Docker's documentation](https://docs.docker.com/reference/cli/docker/com
 * `--force-recreate` - Forces the container to be recreated, even if nothing has changed.
 * `-y` or `--y` - This assumes yes to all prompts that docker-compose would normally show.
 
-# Git Lab: Dealing with strange bugs
+# Git Commands and SSH Troubleshooting
 
 SSH and Git are complicated programs. I'll focus on some key issues I faced during the lab:
 
