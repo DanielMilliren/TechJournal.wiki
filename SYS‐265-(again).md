@@ -260,3 +260,155 @@ In `etc/ssh/sshd_config`, make sure to append `PubkeyAuthentication yes` and `RS
 ### Encrypted Drives
 
 Some Linux distributions, most notably Ubuntu and Fedora, encrypt home directories until after you've logged in, rendering any authorized_keys file located in a home directory useless. Fix this by moving the authorized_keys file to a different path and adding `AuthorizedKeysFile <path>` to `/etc/ssh/sshd_config`, where `<path>` is the absolute path of the authorized keys file.
+
+# Ansible Lab: A How-To for using Ansible to deploy systems:
+
+Let's first start with how to create a deployer account:
+
+## Deployer Accounts
+
+Do this process on both the controller and all machines that you want to manage via Ansible:
+
+First, create an account named `deployer` using `useradd`, then add that user to whatever the sudoer group on your OS is via `usermod` (that group is `sudo` on Ubuntu and `wheel` on CentOS 7). Next, create a text file under `/etc/sudoers.d/` that contains the following line:
+
+```
+deployer ALL=(ALL) NOPASSWD: ALL
+```
+
+The purpose of that line is to prevent DDOSing the controller machine.
+
+Next, let's get the keys set up so that you can securely authenticate. As per [Github's docs](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent), type the following in succession:
+
+```
+sudo -u deployer ssh-keygen -t rsa -b 4096
+sudo -u deployer ssh-copy-id -i /home/deployer/.ssh/id_rsa.pub <hostname-01>
+sudo -u deployer ssh-copy-id -i /home/deployer/.ssh/id_rsa.pub <hostname-02>
+sudo -u deployer ssh-copy-id -i /home/deployer/.ssh/id_rsa.pub <hostname-03>
+# ... and so on. The amount of times you have to do the ssh-copy-id line is the number of machines you want to manage via the controller.
+# Also note that the CONTROLLER's key should be password-protected.
+```
+
+Now you have passwordless auth without sudo spamming password requests, which is perfect for Ansible.
+
+## Setting up Ansible on Windows
+
+The above is not possible on Windows. Instead, for a windows machine you want to manage via Ansible, set the Windows Update Service to automatic and run the following commands:
+
+```
+Add-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0
+Start-Service sshd
+Set-Service -Name sshd -StartupType 'Automatic'
+Set-ItemProperty "HKLM:\Software\Microsoft\Powershell\1\ShellIds" -Name ConsolePrompting -Value $true
+```
+I then went into regedit and manually added the item `DefaultShell` with a string value `C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe` into `HKEY_LOCAL_MACHINE:\SOFTWARE\OpenSSH\`. The Windows Registry is far more annoying to handle than the Linux equivalent (the `/etc` folder), but doing this once on every windows system to be managed by Ansible is necessary, and this particular instance of manual Registry manipulation isn't too annoying.
+
+## Ansible Installation
+
+Install ansible using the command `sudo apt install ansible sshpass python3-paramiko`. Now that that's done, the next step is the config. Ansible needs a config at `/etc/ansible/ansible.cfg` to run. Thankfully, [Harsh Mishra](https://dev.to/harshm03/ansible-installation-and-configuration-guide-for-beginners-32g6) has an excellent blog post with a sample config on _Dev.to_, the modified version of which I used is below:
+
+```
+[defaults]
+inventory = ./inventory
+remote_user = deployer
+log_path = ./ansible.log
+timeout = 30
+
+[privilege_escalation]
+become = true
+become_method = sudo
+become_user = root
+
+[ssh_connection]
+ssh_args = -o ControlMaster=auto -o ControlPersist=60s
+pipelining = true
+control_path = %(directory)s/%%h-%%r
+```
+
+Make this config writeable to all users (`sudo chmod 777 /etc/ansible/ansible.cfg`). Now, Ansible should be able to run.
+
+## Playbooks
+
+The playbooks I used are put down below and can be copy-pasted:
+
+Cockpit on CentOS 7 (`roles/cockpit.yml`):
+
+```yaml
+---
+- name: Install Cockpit
+  hosts: webmin
+  roles:
+    - linux-system-roles.cockpit
+  vars:
+    cockpit_packages: default
+- name: Setup firewall
+  hosts: webmin
+  roles:
+    - fedora.linux-system-roles.cockpit
+  vars:
+    firewall:
+      service: cockpit
+      status: enabled
+```
+
+This installs an old version of cockpit [that doesn't play nice with modern browsers](https://github.com/cockpit-project/cockpit/issues/17773).
+
+The second playbook, `roles/httpd.yml`, is an attempt at installing httpd using ansible (keyword: attempt):
+
+```yaml
+---
+- name: Install HTTPD
+  hosts: ansible01
+  roles:
+  - bertvv.httpd
+  tasks:
+  - name: Open port 80/tcp
+    firewalld:
+      port: 80/tcp
+      permanent: true
+      state: enabled
+  - name: Open port 443/tcp
+    firewalld:
+      port: 443/tcp
+      permanent: true
+      state: enabled
+  - name: Open port 80/udp
+    firewalld:
+      port: 80/udp
+      permanent: true
+      state: enabled
+  - name: Open port 443/udp
+    firewalld:
+      port: 443/udp
+      permanent: true
+      state: enabled
+```
+The end result didn't work, possibly due to a bug in bertvv's package. The role doesn't put anything in /var/www/html/, and even when I put html in there, the httpd doesn't work for some reason.
+
+The last of the three playbooks I made for the lab is `roles/windows_software.yml`, shown below:
+
+```yaml
+---
+- name: Install Firefox and 7zip
+  hosts: windows
+  tasks:
+    - name: Install Firefox and 7zip
+      win_chocolatey:
+        name:
+        - firefox
+        - 7zip
+        - notepadplusplus
+```
+
+This installs Firefox, 7zip, and Notepad++ via Chocolatey onto all the hosts with the windows tag. The inventory I used is as follows:
+
+```
+[ansible01]
+ansible01-daniel
+
+[webmin]
+ansible02-daniel
+
+[windows]
+mgmt01-daniel
+wks01-daniel
+```
