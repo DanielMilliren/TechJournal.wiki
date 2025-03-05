@@ -412,3 +412,47 @@ ansible02-daniel
 mgmt01-daniel
 wks01-daniel
 ```
+
+# GPOs and OUs: A PowerShell How-To:
+
+I'll cover three things in Active Directory here: Creating and deleting OUs, moving items from one OU to another, and getting event logs via PowerShell.
+
+## Creating and deleting OUs
+
+The command [New-ADOrganizationalUnit](https://learn.microsoft.com/en-us/powershell/module/activedirectory/new-adorganizationalunit?view=windowsserver2025-ps) can be used to create an OU as follows:
+
+```powershell
+New-ADOrganizationalUnit -Name "Test OU" -Path "DC=example,DC=com"
+```
+
+The `-Path` parameter is what's known as a distinguished name. In Active Directory, there is a way of specifying objects in Active Directory by a string. The highest-level element is to the right, unlike filepaths. Between each element is a comma (with _no spaces_). The domain name is specified using sections of the form "DC=example", and any hypothetical OUs that the new OU is under would be after the DC elements (so to the left) as "OU=Example OU".
+
+The process of _deleting_ an OU is harder: OUs have protection against accidental deletion by default. As per [Microsoft Learn](https://learn.microsoft.com/en-us/powershell/module/activedirectory/set-adobject?view=windowsserver2025-ps) and Michael Reinders' article for _Petri_ titled ["How to Delete a Protected OU"](https://petri.com/delete-protected-ou-active-directory/) works on OUs as well, and the command to disable protection from accidental deletion is as follows:
+
+```powershell
+Set-ADObject -Identity “OU=Test OU,DC=example,DC=com” -ProtectedFromAccidentalDeletion:$false
+```
+
+Then you can remove the OU as follows, as per [Microsoft Learn](https://learn.microsoft.com/en-us/powershell/module/activedirectory/remove-adorganizationalunit?view=windowsserver2025-ps) and the aforementioned article by Reinders:
+
+```
+Remove-ADOrganizationalUnit -Identity “OU=Test OU,DC=example,DC=com” -Confirm:$false
+```
+
+## Moving items between OUs
+
+As per [Microsoft Learn](https://learn.microsoft.com/en-us/powershell/module/activedirectory/move-adobject?view=windowsserver2025-ps), you can move an object from one OU to another using the following command:
+
+```powershell
+Move-ADObject -Identity "CN=Example Obj,OU=Test A,DC=example,DC=com" -TargetPath "OU=Test B,DC=example,DC=com"
+```
+
+## Finding events
+
+You can find all instances of a specific kind of event from a given Event Log as follows, as per [Microsoft Learn's article on Get-EventLog](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/get-eventlog?view=powershell-5.1):
+
+```powershell
+Get-EventLog -LogName <log_name> -InstanceId <event_id>
+```
+
+`<log_name>` is the name of the log as shown in Event Viewer, and `<event_id>` is the numerical event ID given by Event Viewer for that kind of event.
