@@ -456,3 +456,51 @@ Get-EventLog -LogName <log_name> -InstanceId <event_id>
 ```
 
 `<log_name>` is the name of the log as shown in Event Viewer, and `<event_id>` is the numerical event ID given by Event Viewer for that kind of event.
+
+# AD Certificate Services
+
+AD Certificate Services allows for the creation of a certificate authority, or an internet service that issues cryptographic certificates to websites.
+
+These services work through what is essentially blockchain technology: There's a single cryptographic root of trust called a "Root CA", and each CA below that is proven trustworthy by that root CA. These CAs below the root CA are called "Subordinate CAs", and are the CAs that issue certificates to websites.
+
+The steps for setting this kind of system up for yourself, assuming two Windows Server machines **root-cert** and **subord-cert**, are as follows:
+
+* Install AD CS on **root-cert**.
+* Configure **root-cert** as follows:
+* * Configure **root-cert** to have the CA role.
+* * Configure **root-cert** to use the setup type **Enterprise CA**.
+* * Configure **root-cert** to be a root CA.
+* * Make a private key with SHA512 as its algorithm and with a 4096-bit key length.
+* * Specify a common name and set the validity period to the length of time you wish the original certificate to remain trusted for.
+* Install `Features > Remote Server Administration Tools > Role Administration Tools > Active Directory Certificate Services Tools > Certification Authority Management Tools` onto **sub-cert**.
+* * Go into AD CS on **sub-cert**'s Server Manager side bar, right-click **root-cert**, and then click the Certificate Authority option in the right-click menu.
+* * In the certsrv window that pops up, right-click the root CA. The root certificate will be in `Properties > General` as "Certificate #0".
+* Install AD CS on **sub-cert**. All configurations remain the same, except:
+* * The roles installed in configuration are CA and Web Enrollment. This installs a bunch of IIS roles - don't change the IIS configs from their defaults.
+* * Select Subordinate CA instead of Root CA as the type of certificate authority.
+* * A new option between manually getting the Root CA to sign the cert and performing an automatic cert request to the Root CA will exist. Choose the automatic cert request option.
+* The new cert for the subordinate CA is accessible in a similar way to the root CA's, just right click on **sub-cert** instead of **root-cert** in Server Manager's AD CS menu instead.
+
+Now that the subordinate CA is set up, let's have some fun with it, shall we:
+
+* Let's make a new cert template:
+* * From the certsrv window for **sub-cert**, right-click on `<sub-cert-common-name> > Certificate Templates`, and then select `Manage` from the right-click menu.
+* * Right-click on a template in the new window and click `Duplicate Template`. This will open a template creation wizard with the properties copied from the template you right-clicked on. In this case, I duplicated `User Template` and did the following to the new template via the creation wizard:
+* * * I added the `Smart Card Logon` extension (under `Extensions > Edit...` in the wizard).
+* * * I removed the email from Subject Name and alternate subject name. (The Subject Name has its own tab.)
+* * * I then gave Enroll and Autoenroll permissions to `Authenticated Users` (under the certificate template's `Security` tab).
+* Let's now set up autoenroll for all users:
+* * Go into `Tools > Group Policy Management` on whatever computer is used to manage AD. For this lab, the subordinate CA was mgmt01-daniel and the root CA was ad01-daniel, so therefore, I did this on **sub-cert**, which was mgmt01-daniel for this specific lab.
+* * Go right-click on your domain in the new window and select "Create a GPO and Link it Here...".
+* * * Name this GPO something indicative of its role as an autoenroll policy. This lab required me to use the name "Champ Lab Users", but in production, please use something like "Autoenroll All Authenticated Users".
+* * * In the GPO policy window that opens, the autoenroll setting is under `User Configuration > Policies > Windows Settings > Security Settings > Public Key Policies` as `Certificate Services Client - Auto-Enrollment`.
+* * * Double-click the aforementioned autoenroll setting, check all the checkboxes, and set Configuration Model to `Enabled`.
+
+Now, any computer in the domain will give users who log on their own user certificate with a extension for ID cards. This is great in production as an incredibly hard-to-subvert authentication measure. The cert will show up in Microsoft Management Console's Certificate snap-in (which has to be enabled via a menu under `File > Add/Remove Snap-ins...`) on any computer on the network that has Microsoft Management Console.
+
+## A side note about Windows Admin Center
+
+Windows Admin Center is an alternative for Server Manager... but it's web based. It is currently impossible to log into WAC's current version using Firefox or Internet Explorer. Here is what you need to do to log in. 
+Sources:
+* https://learn.microsoft.com/en-us/windows-server/manage/windows-admin-center/support/known-issues
+* https://learn.microsoft.com/en-us/answers/questions/2199856/how-do-i-log-into-the-windows-admin-center-(v2)-af)
