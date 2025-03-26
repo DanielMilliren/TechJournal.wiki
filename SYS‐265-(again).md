@@ -500,7 +500,17 @@ Now, any computer in the domain will give users who log on their own user certif
 
 ## A side note about Windows Admin Center
 
-Windows Admin Center is an alternative for Server Manager... but it's web based. It is currently impossible to log into WAC's current version using Firefox or Internet Explorer. Here is what you need to do to log in. 
-Sources:
+Windows Admin Center is an alternative for Server Manager... but it's web based. It is currently impossible to log into WAC's current version using Firefox or Internet Explorer. This was required by Prof. Joe Eastman for the lab, so here is what you need to do to install and log into Windows Admin Center:
+
+### Sources
+
 * https://learn.microsoft.com/en-us/windows-server/manage/windows-admin-center/support/known-issues
 * https://learn.microsoft.com/en-us/answers/questions/2199856/how-do-i-log-into-the-windows-admin-center-(v2)-af)
+* https://info.microsoft.com/ww-landing-windows-admin-center.html
+
+### Steps
+
+1. Go install Windows Admin Center on **sub-cert** from [Microsoft's download page](* https://info.microsoft.com/ww-landing-windows-admin-center.html).
+2. Open Windows Admin Center in Google Chrome (_not_ Firefox).
+
+And voilà! You are now in Windows Admin Center!
