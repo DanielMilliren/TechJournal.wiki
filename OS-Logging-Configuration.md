@@ -36,4 +36,20 @@ RSYSLOG_FileFormat
 RSYSLOG_ForwardFormat
 ```
 
+The official documentation for rsyslog [regarding templates](https://www.rsyslog.com/doc/configuration/templates.html) list the reserved built-in templates in rsyslog. As per the [official doc page on the omfile module's ability to apply templates](https://www.rsyslog.com/doc/reference/parameters/omfile-template.html), the template directives used are as follows, where `<template name>` is the name of the template:
+
+Advanced format:
+```
+module(load="builtin:omfile" Template="<template name>")
+```
+
+Legacy format:
+```
+$ActionFileDefaultTemplate <template name>
+```
+
+Both templates _will work_ in modern versions of rsyslog, but Legacy is discouraged, since as per the [page on the three configuration languages used by rsyslog](https://www.rsyslog.com/doc/configuration/conf_formats.html), legacy configurations are completely obsoleted by the basic and advanced configs, and advanced configs are recommended over basic configs.
+
+Rsyslog, according to [the article "Does rsyslog run under Windows?" in the official rsyslog documentation](https://www.rsyslog.com/doc/faq/does-rsyslog-run-under-windows.html), is _not_ compatible with Windows, but _is_ compatible with Linux in general. A commercial version of rsyslog for Windows exists called WinSyslog, which is a commercial product of Adiscon, the primary sponsor of the rsyslog project.
+
 (WIP)
